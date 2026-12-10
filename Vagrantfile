@@ -1,22 +1,14 @@
 Vagrant.configure("2") do |config|
-  config.vm.box = "debian-custom"
-  config.vm.box_url = "./debian-custom.box"
-  config.vm.box_check_update = false
-  config.vm.hostname = "ahmed"
+    config.vm.box = "debian/bookworm64"
+    config.vm.box_version = "12.20250126.1"
+    config.vm.hostname = "ahmed"
+    
+    config.vm.network "private_network", ip: "192.168.56.20", auto_config: false
+    config.vm.provider "virtualbox" do |virtualbox|
+        virtualbox.name = "ahmed"
+        virtualbox.memory = 2048
+        virtualbox.cpus = 2
+    end
 
-  config.ssh.username = "ahmed"
-  config.ssh.password = "123"
-  config.ssh.insert_key = false
-
-  config.vm.network "forwarded_port", guest: 22, host: 2222,
-                    guest_ip: "10.0.2.8", id: "ssh"
-
-  config.vm.provider "virtualbox" do |vb|
-    vb.gui    = true
-    vb.memory = 2048
-    vb.cpus   = 2
-  end
-
-  config.vm.provision "shell", path: "provision/linux.sh"
-  config.vm.provision "shell", path: "provision/login.sh"
+    config.vm.provision "linux", type: "shell", path: "provision/linux.sh"
 end
