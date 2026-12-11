@@ -12,4 +12,5 @@ Vagrant.configure("2") do |config|
 
     config.vm.provision "linux", type: "shell", path: "provision/linux.sh"
     config.vm.provision "login", type: "shell", path: "provision/login.sh", env: { "PUBLIC_KEY" => File.exist?(File.expand_path("~/.ssh/ssh_key_vm.pub")) ? File.read(File.expand_path("~/.ssh/ssh_key_vm.pub")).strip : "" }
+    config.vm.provision "verify", type: "shell", path: "provision/verify.sh"
 end

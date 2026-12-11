@@ -1,8 +1,5 @@
 
 #!/bin/bash
-set -euo pipefail
-
-echo "SETUP; Preparing environment..."
 
 # Verify dependencies
 for tool in vagrant VBoxManage ssh-keygen; do
