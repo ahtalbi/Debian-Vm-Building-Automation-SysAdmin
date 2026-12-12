@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Configure file to fail if error happend -e (errexit) -- -u (nounset) -- -o pipefail
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
@@ -62,17 +63,31 @@ fail_interval = 900
 unlock_time = 600
 EOF
 
-# Skip both authfail and pam_deny when the password is correct.
-sed -i '/^[[:space:]]*auth.*pam_unix\.so/s/success=1/success=2/' /etc/pam.d/common-auth
-if ! grep -q 'pam_faillock.so preauth' /etc/pam.d/common-auth; then
-    sed -i '/^[[:space:]]*auth.*pam_unix\.so/i auth required pam_faillock.so preauth' /etc/pam.d/common-auth
-fi
-if ! grep -q 'pam_faillock.so authfail' /etc/pam.d/common-auth; then
-    sed -i '/^[[:space:]]*auth.*pam_unix\.so/a auth [default=die] pam_faillock.so authfail' /etc/pam.d/common-auth
-fi
-if ! grep -q 'pam_faillock.so' /etc/pam.d/common-account; then
-    echo 'account required pam_faillock.so' >> /etc/pam.d/common-account
-fi
+# Check for lockout verify the password and record failures.
+cat > /etc/pam.d/common-auth <<'EOF'
+# Check whether the account is locked before checking the password.
+auth required pam_faillock.so preauth
+# Check the password; on success, skip the failure and deny rules.
+auth [success=2 default=ignore] pam_unix.so nullok
+# Record a failed password and stop authentication.
+auth [default=die] pam_faillock.so authfail
+# Deny access if the password check did not succeed.
+auth requisite pam_deny.so
+# Complete authentication unless a required rule has failed.
+auth required pam_permit.so
+EOF
+
+# Keep Debian account and password expiration checks and reset successful logins.
+cat > /etc/pam.d/common-account <<'EOF'
+# Check account validity and password expiration skip denial if valid.
+account [success=1 new_authtok_reqd=done default=ignore] pam_unix.so
+# Deny access if the account check did not succeed.
+account requisite pam_deny.so
+# Complete the account check unless a required rule has failed.
+account required pam_permit.so
+# Check the failure record and reset it after successful authentication.
+account required pam_faillock.so
+EOF
 
 echo "LOGIN: Failure limits configured"
 

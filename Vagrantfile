@@ -1,11 +1,10 @@
 Vagrant.configure("2") do |config|
     key = File.expand_path("~/.ssh/ssh_key_vm")
+    # to stop if the ssh keys are not setup good or run setup.sh if you forgot to
     unless File.exist?(key) && File.exist?("#{key}.pub")
-        raise "Incomplete SSH key pair at #{key}" if File.exist?(key) || File.exist?("#{key}.pub")
-        require "fileutils"
-        FileUtils.mkdir_p(File.dirname(key), mode: 0700)
-        raise "Could not create SSH key" unless system("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key)
+        raise "SSH key setup failed" unless system("bash", File.join(__dir__, "setup.sh"))
     end
+    
     config.vm.box = "debian/bookworm64"
     config.vm.box_version = "12.20250126.1"
     config.vm.hostname = "ahmed"

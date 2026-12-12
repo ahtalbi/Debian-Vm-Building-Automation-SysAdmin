@@ -1,7 +1,7 @@
 
 #!/bin/bash
 
-# Configure sh file + debian
+# Configure file to fail if error happend -e (errexit) -- -u (nounset) -- -o pipefail
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 echo "LINUX: setup started"

@@ -1,5 +1,6 @@
 
 #!/bin/bash
+set -e
 
 # Verify dependencies
 for tool in vagrant VBoxManage ssh-keygen; do
@@ -21,11 +22,6 @@ if [ ! -e "$KEY" ] && [ ! -e "$KEY.pub" ]; then
 elif [ ! -f "$KEY" ] || [ ! -f "$KEY.pub" ]; then
     echo "SETUP_ERROR: Incomplete SSH key pair. Check $KEY and $KEY.pub"
     exit 1
-fi
-
-# Remove outdated SSH host key if present
-if [ -f "$HOME/.ssh/known_hosts" ]; then
-    ssh-keygen -R "[127.0.0.1]:2222" -f "$HOME/.ssh/known_hosts"
 fi
 
 echo "SETUP; Environment ready!"
