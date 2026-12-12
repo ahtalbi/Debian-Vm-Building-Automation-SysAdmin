@@ -12,9 +12,9 @@ apt-get install -y sudo libpam-modules openssh-server acl
 echo "LOGIN: Packages installed"
 
 # Create users
-id admin1 || useradd -m -s /bin/bash admin1
-id dev1 || useradd -m -s /bin/bash dev1
-id deploy1 || useradd -m -s /bin/bash deploy1
+id admin1 >/dev/null 2>&1 || useradd -m -s /bin/bash admin1
+id dev1 >/dev/null 2>&1 || useradd -m -s /bin/bash dev1
+id deploy1 >/dev/null 2>&1 || useradd -m -s /bin/bash deploy1
 
 echo "admin1:123" | chpasswd
 echo "dev1:123" | chpasswd
@@ -23,9 +23,9 @@ echo "deploy1:123" | chpasswd
 echo "LOGIN: Users configured"
 
 # Create role groups
-getent group admin || groupadd admin
-getent group developer || groupadd developer
-getent group deploy || groupadd deploy
+getent group admin >/dev/null || groupadd admin
+getent group developer >/dev/null || groupadd developer
+getent group deploy >/dev/null || groupadd deploy
 
 usermod -aG admin admin1
 usermod -aG developer dev1
@@ -61,6 +61,18 @@ deny = 3
 fail_interval = 900
 unlock_time = 600
 EOF
+
+# Skip both authfail and pam_deny when the password is correct.
+sed -i '/^[[:space:]]*auth.*pam_unix\.so/s/success=1/success=2/' /etc/pam.d/common-auth
+if ! grep -q 'pam_faillock.so preauth' /etc/pam.d/common-auth; then
+    sed -i '/^[[:space:]]*auth.*pam_unix\.so/i auth required pam_faillock.so preauth' /etc/pam.d/common-auth
+fi
+if ! grep -q 'pam_faillock.so authfail' /etc/pam.d/common-auth; then
+    sed -i '/^[[:space:]]*auth.*pam_unix\.so/a auth [default=die] pam_faillock.so authfail' /etc/pam.d/common-auth
+fi
+if ! grep -q 'pam_faillock.so' /etc/pam.d/common-account; then
+    echo 'account required pam_faillock.so' >> /etc/pam.d/common-account
+fi
 
 echo "LOGIN: Failure limits configured"
 

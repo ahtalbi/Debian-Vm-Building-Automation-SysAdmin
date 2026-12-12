@@ -8,7 +8,7 @@ echo "LINUX: setup started"
 
 # Configure users
 echo "root:123" | chpasswd
-if ! id ahmed; then
+if ! id ahmed >/dev/null 2>&1; then
     useradd -m -s /bin/bash ahmed
 fi
 echo "ahmed:123" | chpasswd
