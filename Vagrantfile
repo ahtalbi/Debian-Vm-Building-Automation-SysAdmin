@@ -4,7 +4,8 @@ Vagrant.configure("2") do |config|
     unless File.exist?(key) && File.exist?("#{key}.pub")
         raise "SSH key setup failed" unless system("bash", File.join(__dir__, "setup.sh"))
     end
-    
+
+    # on apple silicon we can use ARM64 Debian box
     config.vm.box = "debian/bookworm64"
     config.vm.box_version = "12.20250126.1"
     config.vm.hostname = "ahmed"

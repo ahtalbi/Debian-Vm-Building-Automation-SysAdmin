@@ -29,6 +29,13 @@ VBoxManage --version
 ssh -V
 ```
 
+## Cpu of computer
+
+- To check the cpu type on our computer we run 
+```
+uname -m
+```
+
 ## Build the VM
 
 - An x86-64 host with Vagrant, VirtualBox, and `ssh-keygen` installed; hardware virtualization must be available.
